@@ -116,7 +116,7 @@ val releaseChangelog = providers.environmentVariable("RELEASE_CHANGELOG").orElse
 
 modrinth {
     token = providers.environmentVariable("MODRINTH_API_TOKEN")
-    projectId = providers.environmentVariable("MODRINTH_PROJECT").orElse("endlessdispense")
+    projectId = providers.environmentVariable("MODRINTH_PROJECT").orElse("Ma6d6jvH")
     versionNumber = releaseVersion
     versionType = releaseVersion.map { if (it.contains('-')) "beta" else "release" }
     uploadFile.set(if (releaseJar != null) layout.projectDirectory.file(releaseJar) else tasks.jar.flatMap { it.archiveFile })
