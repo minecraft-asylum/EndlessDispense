@@ -1,6 +1,6 @@
 # Listing text (Hangar, Modrinth)
 
-Kept in step with README.md.
+Kept in step with README.md. Images: docs/images/full (also for the Modrinth gallery).
 
 Title: **EndlessDispense**
 Summary: Infinite dispensers and droppers for Paper: unlimited items for drop events, adventure maps and free-item stations.
@@ -13,7 +13,7 @@ Modrinth: categories Utility, Game Mechanics, Adventure; loaders Paper, Purpur.
 `/supply`. From then on it hands out the same items forever: for drop events, free-item stations, adventure maps,
 parkour rewards or minigames.
 
-<!-- Hero image: docs/images/ -->
+![Endless dispensers on a dock firing rockets at sunset](https://raw.githubusercontent.com/minecraft-asylum/EndlessDispense/master/docs/images/full/fireworks.png)
 
 Unlike most infinite dispenser plugins, EndlessDispense keeps everything vanilla dispensers and droppers do:
 
@@ -40,6 +40,8 @@ Players get what you put in, and nothing else.
 1. Fill the dispenser or dropper as you normally would.
 2. Look at it and type `/supply`.
 3. Power it with a button, a pressure plate or redstone.
+
+![Right after /supply: the action bar says Dispenser is now Endless!](https://raw.githubusercontent.com/minecraft-asylum/EndlessDispense/master/docs/images/full/supply.png)
 
 Type `/supply` again to turn endless mode off and edit the contents. `/supply on` and `/supply off` set it explicitly.
 

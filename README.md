@@ -12,6 +12,8 @@ including:
 * Different items for each slot
 * Special dispense behavior, e.g., the shooting of projectiles
 
+[![Endless dispensers on a dock firing rockets at sunset](docs/images/small/fireworks.jpg)](docs/images/full/fireworks.png)
+
 Developed for and used on [Minecraft Asylum](https://minecraft-asylum.de/), a German survival server since 2012.
 
 ## Usage
