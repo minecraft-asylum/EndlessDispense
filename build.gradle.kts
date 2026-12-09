@@ -89,7 +89,7 @@ bukkit {
     apiVersion = "1.21"
     description = "Infinite dispensers and droppers: fill them, type /supply, done."
     authors = listOf("minoneer")
-    website = "https://github.com/minoneer/EndlessDispense"
+    website = "https://github.com/minecraft-asylum/EndlessDispense"
     // /supply is registered through Brigadier (SupplyCommand)
     permissions {
         register("endlessdispense.create") {

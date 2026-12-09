@@ -42,4 +42,4 @@ Both default to operators. Only give them to players you trust: they allow infin
 Paper 1.21 or newer (Purpur works too), Java 21. Messages can be changed in `plugins/EndlessDispense/messages.yml`
 (MiniMessage or `&` colour codes).
 
-Source and issues: https://github.com/minoneer/EndlessDispense
+Source and issues: https://github.com/minecraft-asylum/EndlessDispense

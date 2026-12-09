@@ -14,7 +14,7 @@ MINECRAFT=""
 PLUGIN_JAR=""
 KEEP=false
 CACHE="${ENDLESSDISPENSE_ITTEST_CACHE:-${ROOT}/build/ittest-cache}"
-AGENT="endlessdispense-ittest/1 (+https://github.com/minoneer/EndlessDispense)"
+AGENT="endlessdispense-ittest/1 (+https://github.com/minecraft-asylum/EndlessDispense)"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
