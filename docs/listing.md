@@ -13,7 +13,7 @@ Modrinth: categories Utility, Game Mechanics, Adventure; loaders Paper, Purpur.
 `/supply`. From then on it hands out the same items forever: for drop events, free-item stations, adventure maps,
 parkour rewards or minigames.
 
-![Endless dispensers on a dock firing rockets at sunset](https://raw.githubusercontent.com/minecraft-asylum/EndlessDispense/master/docs/images/full/fireworks.png)
+![A row of dispensers with fireworks at sunset, made infinite with Endless Dispense](https://cdn.modrinth.com/data/cached_images/577223429e573e2893e19b1874b025b91da9e4a7.jpeg)
 
 Unlike most infinite dispenser plugins, EndlessDispense keeps everything vanilla dispensers and droppers do:
 
