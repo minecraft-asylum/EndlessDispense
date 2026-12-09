@@ -1,14 +1,11 @@
-# IntelliJ
+# Build output and caches
+build/
+.gradle/
+.kotlin/
+
+# IDE
 .idea/
 *.iml
-*iws
-*ipr
-out/
-
-# OS
+.vscode/
 .DS_Store
 Thumbs.db
-[Dd]esktop.ini
-
-# Maven
-target/

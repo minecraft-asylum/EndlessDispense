@@ -12,6 +12,7 @@ class EndlessDispense : JavaPlugin() {
     companion object {
         const val CREATE = "endlessdispense.create"
         const val DESTROY = "endlessdispense.destroy"
+        const val UPDATE = "endlessdispense.update"
         lateinit var SUPPLY_KEY: NamespacedKey
     }
 
@@ -23,6 +24,7 @@ class EndlessDispense : JavaPlugin() {
         Legacy.messages = messages
         val refiller = Refiller(this)
         registerEvents(messages, refiller, config)
+        if (config.updateCheck) UpdateChecker(this, messages).start()
         logger.info("${pluginMeta.displayName} by minoneer activated.")
     }
 
@@ -34,12 +36,9 @@ class EndlessDispense : JavaPlugin() {
         return config
     }
 
-    /**
-     * The only setting is the migration of pre-1.10 supply signs, which few servers need. Defaults are not
-     * written, so a fresh install gets no config.yml; a server that needs it creates the file by hand.
-     */
     private fun loadConfig(): PluginConfig {
         val config = PluginConfig(this)
+        config.saveDefaults()
         config.reloadConfig()
         return config
     }

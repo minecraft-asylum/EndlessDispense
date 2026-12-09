@@ -1,0 +1,97 @@
+name: Live-server tests
+
+# Pushes and PRs run the oldest and newest supported Paper; the nightly run the newest stable Paper, so a Paper
+# release that breaks the plugin shows up before servers update.
+
+on:
+  schedule:
+    - cron: '41 3 * * *'
+  push:
+    branches: [ master ]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      lane:
+        description: Lane to run
+        required: true
+        type: choice
+        default: all
+        options: [ all, paper-min, paper-max, paper-canary ]
+      minecraft_version:
+        description: Optional Minecraft version instead of the lane's
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  select-lanes:
+    if: ${{ !github.event.repository.fork }}
+    runs-on: ubuntu-24.04
+    outputs:
+      lanes: ${{ steps.select.outputs.lanes }}
+    steps:
+      - id: select
+        env:
+          LANE: ${{ inputs.lane }}
+        run: |
+          case "${{ github.event_name }}" in
+            schedule) lanes='["paper-canary"]' ;;
+            workflow_dispatch)
+              if [[ "${LANE}" == all ]]; then lanes='["paper-min","paper-max","paper-canary"]'
+              else lanes="[\"${LANE}\"]"; fi ;;
+            *) lanes='["paper-min","paper-max"]' ;;
+          esac
+          echo "lanes=${lanes}" >> "${GITHUB_OUTPUT}"
+
+  live-server:
+    name: live-server (${{ matrix.lane }})
+    needs: select-lanes
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: ${{ fromJSON(needs.select-lanes.outputs.lanes) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: JDK 21 + 25 (servers below 26.1 run on 21, from 26.1 on 25)
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            25
+            21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Cache server jars
+        uses: actions/cache@v6
+        with:
+          path: build/ittest-cache
+          key: ittest-${{ matrix.lane }}-${{ hashFiles('gradle.properties') }}
+          restore-keys: ittest-${{ matrix.lane }}-
+
+      - name: Run ${{ matrix.lane }}
+        env:
+          MINECRAFT: ${{ inputs.minecraft_version }}
+        run: |
+          args=(--lane "${{ matrix.lane }}" --keep)
+          [[ -n "${MINECRAFT}" ]] && args+=(--minecraft "${MINECRAFT}")
+          scripts/ittest/run "${args[@]}"
+
+      - name: Server logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ittest-${{ matrix.lane }}
+          path: build/ittest/*/server.log
+          if-no-files-found: warn

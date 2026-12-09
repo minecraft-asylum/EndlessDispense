@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# A real Paper server with the plugin and a probe plugin (src/ittest) that builds each case, checks it and stops
+# the server.
+#
+#   scripts/ittest/run --lane paper-min|paper-max|paper-canary [--minecraft X] [--plugin-jar J] [--keep]
+#
+# Versions come from gradle.properties; the canary is the newest stable Paper. Java: 21 below 26.1, 25 from it
+# (JAVA21 / JAVA25, else the setup-java variables, else `java`).
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+LANE=paper-max
+MINECRAFT=""
+PLUGIN_JAR=""
+KEEP=false
+CACHE="${ENDLESSDISPENSE_ITTEST_CACHE:-${ROOT}/build/ittest-cache}"
+AGENT="endlessdispense-ittest/1 (+https://github.com/minecraft-asylum/EndlessDispense)"
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --lane) LANE="$2"; shift 2 ;;
+    --minecraft) MINECRAFT="$2"; shift 2 ;;
+    --plugin-jar) PLUGIN_JAR="$2"; shift 2 ;;
+    --keep) KEEP=true; shift ;;
+    *) echo "unknown argument: $1" >&2; exit 2 ;;
+  esac
+done
+case "${LANE}" in paper-min|paper-max|paper-canary) ;; *) echo "unknown lane ${LANE}" >&2; exit 2 ;; esac
+
+prop() { sed -n "s/^$1=//p" "${ROOT}/gradle.properties" | tr -d '[:space:]'; }
+json() { python3 -c "import json,sys; d=json.loads(sys.stdin.read(), strict=False); print(eval(sys.argv[1]))" "$1"; }
+VERSIONS="$(prop minecraftVersions)"
+if [[ -z "${MINECRAFT}" ]]; then
+  case "${LANE}" in
+    paper-min) MINECRAFT="${VERSIONS%%,*}" ;;
+    paper-max) MINECRAFT="${VERSIONS##*,}" ;;
+    paper-canary) MINECRAFT="$(curl -fsS -H "User-Agent: ${AGENT}" https://fill.papermc.io/v3/projects/paper | json '[v for vs in d["versions"].values() for v in vs if "-" not in v][0]')" ;;
+  esac
+fi
+major="${MINECRAFT%%.*}"
+if (( major >= 26 )); then JAVA="${JAVA25:-${JAVA_HOME_25_X64:+${JAVA_HOME_25_X64}/bin/java}}"; else JAVA="${JAVA21:-${JAVA_HOME_21_X64:+${JAVA_HOME_21_X64}/bin/java}}"; fi
+JAVA="${JAVA:-java}"
+echo "ENDLESSDISPENSE-TEST lane ${LANE}: Paper ${MINECRAFT}, $("${JAVA}" -version 2>&1 | head -n1)"
+
+mkdir -p "${CACHE}"
+sha() { if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
+
+build="$(curl -fsS -H "User-Agent: ${AGENT}" "https://fill.papermc.io/v3/projects/paper/versions/${MINECRAFT}/builds/latest")"
+url="$(json 'd["downloads"]["server:default"]["url"]' <<<"${build}")"
+want="$(json 'd["downloads"]["server:default"]["checksums"]["sha256"]' <<<"${build}")"
+SERVER_JAR="${CACHE}/paper-${MINECRAFT}-$(json 'd["id"]' <<<"${build}").jar"
+[[ -f "${SERVER_JAR}" ]] || curl -fsSL -H "User-Agent: ${AGENT}" -o "${SERVER_JAR}" "${url}"
+[[ "$(sha "${SERVER_JAR}")" == "${want}" ]] || { echo "Paper jar does not match its SHA-256" >&2; rm -f "${SERVER_JAR}"; exit 20; }
+
+"${ROOT}/gradlew" -p "${ROOT}" -q ittestJar $([[ -z "${PLUGIN_JAR}" ]] && echo jar)
+[[ -n "${PLUGIN_JAR}" ]] || PLUGIN_JAR="$(ls -t "${ROOT}"/build/libs/EndlessDispense-[0-9]*.jar | head -n1)"
+PROBE_JAR="${ROOT}/build/libs/EndlessDispense-ittest-probe.jar"
+
+RUN="${ROOT}/build/ittest/${LANE}-$(date -u +%Y%m%dT%H%M%SZ)"
+mkdir -p "${RUN}/plugins"
+cp "${SERVER_JAR}" "${RUN}/server.jar"
+cp "${PLUGIN_JAR}" "${PROBE_JAR}" "${RUN}/plugins/"
+echo eula=true > "${RUN}/eula.txt"
+# Test servers must not count in bStats
+mkdir -p "${RUN}/plugins/bStats"
+printf '%s\n' 'enabled: false' 'serverUuid: 00000000-0000-0000-0000-000000000000' 'logFailedRequests: false' \
+  'logSentData: false' 'logResponseStatusText: false' > "${RUN}/plugins/bStats/config.yml"
+printf '%s\n' online-mode=false server-ip=127.0.0.1 "server-port=$((30000 + RANDOM % 20000))" level-type=minecraft\:flat generate-structures=false \
+  spawn-protection=0 view-distance=3 simulation-distance=3 > "${RUN}/server.properties"
+LOG="${RUN}/server.log"
+
+# The probe stops the server once it has checked everything
+( cd "${RUN}" && exec "${JAVA}" -Xms512M -Xmx1G -jar server.jar --nogui < /dev/null > "${LOG}" 2>&1 ) &
+SERVER=$!
+for _ in $(seq 1 300); do kill -0 "${SERVER}" 2>/dev/null || break; sleep 2; done
+kill -9 "${SERVER}" 2>/dev/null || true
+
+fail=0
+grep -qx 'enabled: false' "${RUN}/plugins/bStats/config.yml" || { echo "FAIL: bStats is not disabled"; fail=1; }
+grep -E "Error occurred while enabling EndlessDispense|Could not load 'plugins/EndlessDispense" "${LOG}" && fail=1
+if [[ -f "${RUN}/ittest-result.txt" ]]; then
+  sed 's/^/ENDLESSDISPENSE-TEST /' "${RUN}/ittest-result.txt"
+  grep -q '^FAIL' "${RUN}/ittest-result.txt" && fail=1
+  grep -q '^PASS' "${RUN}/ittest-result.txt" || fail=1
+else
+  echo "FAIL: the probe wrote no result"; tail -n 30 "${LOG}"; fail=1
+fi
+if (( fail )); then echo "ENDLESSDISPENSE-TEST FAIL ${LANE} (log: ${LOG})"; exit 10; fi
+echo "ENDLESSDISPENSE-TEST PASS ${LANE}"
+[[ "${KEEP}" == true ]] || rm -rf "${RUN}"

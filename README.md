@@ -1,6 +1,6 @@
 # EndlessDispense
 
-A [Paper](https://papermc.io/) plugin for infinite dispensers and droppers.
+A [Paper](https://papermc.io/) plugin for infinite dispensers and droppers. Requires Paper 1.21 or newer and Java 21.
 
 EndlessDispense allows server owners and moderators to create dispensers and droppers which never run out of stock. This
 is especially useful for drop events, distributing free items, adventures, etc.
@@ -22,7 +22,8 @@ Setting up dispensers with infinite supply is easy.
 2. Look at the block and type `/supply` (or `/supply on`).
 
 That's it. You can now activate the dispenser with normal means, e.g., a button. While in endless mode, the block
-cannot be opened, hoppers cannot move items into or out of it, and explosions leave it standing. Only players with `endlessdispense.destroy` can break it; its contents are not dropped.
+cannot be opened, hoppers, hopper minecarts and droppers cannot move items into or out of it, and explosions and
+withers leave it standing. Only players with `endlessdispense.destroy` can break it; its contents are not dropped.
 
 To disable the endless mode, look at the block and type `/supply` again (or `/supply off`).
 
@@ -36,18 +37,33 @@ To disable the endless mode, look at the block and type `/supply` again (or `/su
 
 * **`endlessdispense.create`**: Allows creating and toggling endless dispensers.
 * **`endlessdispense.destroy`**: Allows breaking endless dispensers.
+* **`endlessdispense.update`**: Told on join when a new version is out.
+
+All three default to operators.
+
+## Update Check
+
+The plugin asks Modrinth for new versions at startup and every 12 hours, and tells the console and players with
+`endlessdispense.update` when one is out for the server's Minecraft version. It downloads nothing and sends nothing
+about the server. Turn it off with `update-check: false` in `plugins/EndlessDispense/config.yml`.
 
 ## For Developers
 
-Contributions are welcome and encouraged. The plugin uses the maven build system, so getting set up
-is simple:
+Contributions are welcome and encouraged.
 
-1. Clone the repository: `git clone https://github.com/minoneer/EndlessDispense`
-2. Build the final jar: `mvn package`
+* `./gradlew build` builds `build/libs/EndlessDispense-<version>.jar` and runs the unit tests.
+* `scripts/ittest/run --lane paper-min|paper-max|paper-canary` starts a real Paper server with the plugin and a probe
+  plugin (`src/ittest`) that builds each case (hoppers, droppers, explosions, unstackable items) and checks it. CI runs
+  the oldest and newest supported Paper on every push, and the newest stable Paper nightly.
 
-The build artifact will be in `target/EndlessDispense.jar`
+The version comes from the latest `v*` tag: `v2.0.0` builds as `2.0.0`, later commits as `2.0.1-dev.<n>+<hash>`.
 
-Feel free to reach out if you have any concerns or wish to discuss potential contributions.
+### Releasing
+
+1. Tag the commit on `master`, e.g. `git tag v2.0.1 && git push origin v2.0.1`.
+2. CI builds it and creates a draft GitHub release with the jar and generated notes. Edit the notes.
+3. Publishing the release uploads the same jar to Hangar and Modrinth (`HANGAR_API_TOKEN`, `MODRINTH_API_TOKEN`).
+   A tag with a suffix (`v2.1.0-beta.1`) becomes a prerelease and is not published to the listings.
 
 ## Feature Requests and Bugs
 
