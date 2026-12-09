@@ -37,6 +37,15 @@ To disable the endless mode, look at the block and type `/supply` again (or `/su
 
 * **`endlessdispense.create`**: Allows creating and toggling endless dispensers.
 * **`endlessdispense.destroy`**: Allows breaking endless dispensers.
+* **`endlessdispense.update`**: Told on join when a new version is out.
+
+All three default to operators.
+
+## Update Check
+
+The plugin asks Modrinth for new versions at startup and every 12 hours, and tells the console and players with
+`endlessdispense.update` when one is out for the server's Minecraft version. It downloads nothing and sends nothing
+about the server. Turn it off with `update-check: false` in `plugins/EndlessDispense/config.yml`.
 
 ## For Developers
 

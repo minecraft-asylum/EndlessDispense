@@ -110,7 +110,14 @@ public final class Probe extends JavaPlugin {
         expect("explosion leaves an endless dispenser", boomEndless.getType() == Material.DISPENSER, "it is %s", boomEndless.getType());
         expect("control: explosion destroys a plain dispenser", boomPlain.getType() == Material.AIR, "it is %s", boomPlain.getType());
         File config = new File(getDataFolder().getParentFile(), "EndlessDispense/config.yml");
-        expect("no config.yml on a fresh install", !config.exists(), "%s exists", config);
+        String written;
+        try {
+            written = config.exists() ? Files.readString(config.toPath()) : "";
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        expect("fresh config.yml has update-check and no migrate_legacy", written.contains("update-check: true") && !written.contains("migrate_legacy"),
+                "config.yml reads: %s", written.isEmpty() ? "(missing)" : written.replace('\n', ' '));
 
         try {
             Files.write(new File("ittest-result.txt").toPath(), results);

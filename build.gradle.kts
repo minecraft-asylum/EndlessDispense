@@ -100,6 +100,10 @@ bukkit {
             description = "Allows breaking endless dispensers and droppers."
             default = BukkitPluginDescription.Permission.Default.OP
         }
+        register("endlessdispense.update") {
+            description = "Told on join when a new version of EndlessDispense is out (update-check in config.yml)."
+            default = BukkitPluginDescription.Permission.Default.OP
+        }
     }
     libraries = listOf(
         "org.jetbrains.kotlin:kotlin-stdlib:${libs.versions.kotlin.get()}",

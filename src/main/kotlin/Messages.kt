@@ -3,7 +3,10 @@ package me.minoneer.bukkit.endlessdispense
 import io.github.kraftlin.config.AbstractConfig
 import io.github.kraftlin.config.paper.wrapConfig
 import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.event.ClickEvent
+import net.kyori.adventure.text.format.TextDecoration
 import net.kyori.adventure.text.minimessage.MiniMessage
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
 import java.nio.file.Path
 import kotlin.properties.ReadOnlyProperty
 
@@ -49,6 +52,19 @@ class Messages(path: Path) : AbstractConfig(wrapConfig(path)) {
     val migrated by configComponent(
         path = "migration.success",
         default = "<yellow>[EndlessDispense] <white>Legacy dispenser migrated to modern system. Sign removed."
+    )
+
+    private val updateAvailableText: String by config(
+        path = "update.available",
+        default = "<yellow>EndlessDispense <green><version></green> is out, this server runs <current>: <page>"
+    )
+
+    /** `<page>` becomes a clickable link. */
+    fun updateAvailable(version: String, current: String, page: String): Component = mm.deserialize(
+        updateAvailableText,
+        Placeholder.unparsed("version", version),
+        Placeholder.unparsed("current", current),
+        Placeholder.component("page", Component.text(page).decorate(TextDecoration.UNDERLINED).clickEvent(ClickEvent.openUrl(page))),
     )
 
 }

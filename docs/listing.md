@@ -49,8 +49,12 @@ Type `/supply` again to turn endless mode off and edit the contents. `/supply on
 |---|---|---|
 | `/supply` | `endlessdispense.create` | Turns endless mode on or off for the block you are looking at |
 | | `endlessdispense.destroy` | Allows breaking endless blocks |
+| | `endlessdispense.update` | Told on join when a new version is out |
 
-Both default to operators. Only give them to players you trust: they allow unlimited item supplies.
+All three default to operators. Only give the first two to players you trust: they allow unlimited item supplies.
+
+The plugin checks Modrinth for new versions and tells the console and operators. It downloads nothing and sends
+nothing about the server; `update-check: false` in `config.yml` turns it off.
 
 ## Requirements
 
