@@ -1,20 +1,20 @@
 version: 2
 
 updates:
-  - package-ecosystem: "maven"
+  - package-ecosystem: "gradle"
     directory: "/"
     schedule:
       interval: "monthly"
     open-pull-requests-limit: 5
     groups:
-      maven-minor-patch:
+      gradle-minor-patch:
         patterns: ["*"]
         update-types: ["minor", "patch"]
-      maven-major:
+      gradle-major:
         patterns: ["*"]
         update-types: ["major"]
     ignore:
-      # Provided by the server at runtime; must match what servers run, not what is newest.
+      # Provided by the server at runtime: compiling against a newer one than it runs breaks at runtime
       - dependency-name: "io.papermc.paper:paper-api"
 
   - package-ecosystem: "github-actions"

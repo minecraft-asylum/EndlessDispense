@@ -1,0 +1,19 @@
+[versions]
+kotlin = "2.4.21"
+plugin-yml = "0.9.0"
+# The oldest server API supported: kraftlin-config-paper needs Plugin.getDataPath(), new in 1.21. plugin.yml's api-version follows it.
+paper-api = "1.21-R0.1-SNAPSHOT"
+kraftlin = "0.9.0"
+minotaur = "2.10.0"
+hangar-publish = "0.1.4"
+
+[libraries]
+paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper-api" }
+kraftlin-config-paper = { module = "io.github.kraftlin:kraftlin-config-paper", version.ref = "kraftlin" }
+kraftlin-command-paper = { module = "io.github.kraftlin:kraftlin-command-paper", version.ref = "kraftlin" }
+
+[plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+plugin-yml-bukkit = { id = "de.eldoria.plugin-yml.bukkit", version.ref = "plugin-yml" }
+minotaur = { id = "com.modrinth.minotaur", version.ref = "minotaur" }
+hangar-publish = { id = "io.papermc.hangar-publish-plugin", version.ref = "hangar-publish" }
