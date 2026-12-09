@@ -8,6 +8,8 @@ import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.block.BlockBreakEvent
 import org.bukkit.event.block.BlockDispenseEvent
+import org.bukkit.event.inventory.InventoryMoveItemEvent
+import org.bukkit.event.inventory.InventoryType
 import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.InventoryHolder
 import org.bukkit.inventory.ItemStack
@@ -34,6 +36,25 @@ class Refiller(private val plugin: Plugin) : Listener {
         // Vanilla writes the reduced stack back after the dispense behaviour has run, so the
         // slot cannot be restored from within the dispense itself.
         plugin.server.scheduler.runTask(plugin, Runnable { restock(block, slot, stock) })
+    }
+
+    /**
+     * Restores a dropper that pushed an item into the container in front of it.
+     *
+     * Before Minecraft 26.4 that push skips [BlockPreDispenseEvent] and only fires this event, which does
+     * not say which slot it took from. Take a copy of every slot and put back what was taken. From 26.4
+     * on both events fire; restoring twice leaves the same contents.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    fun onDropperPush(event: InventoryMoveItemEvent) {
+        val source = event.source
+        if (event.initiator !== source || source.type != InventoryType.DROPPER) return
+        val block = source.endlessBlock() ?: return
+        val stock = source.contents.map { it?.clone() }
+
+        plugin.server.scheduler.runTask(plugin, Runnable {
+            stock.forEachIndexed { slot, item -> if (item != null) restock(block, slot, item) }
+        })
     }
 
     private fun restock(block: Block, slot: Int, stock: ItemStack) {

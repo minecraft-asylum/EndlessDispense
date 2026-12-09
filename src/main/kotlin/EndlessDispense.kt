@@ -22,7 +22,7 @@ class EndlessDispense : JavaPlugin() {
         Legacy.config = config
         Legacy.messages = messages
         val refiller = Refiller(this)
-        registerEvents(messages, refiller)
+        registerEvents(messages, refiller, config)
         logger.info("${pluginMeta.displayName} by minoneer activated.")
     }
 
@@ -34,18 +34,23 @@ class EndlessDispense : JavaPlugin() {
         return config
     }
 
+    /**
+     * The only setting is the migration of pre-1.10 supply signs, which few servers need. Defaults are not
+     * written, so a fresh install gets no config.yml; a server that needs it creates the file by hand.
+     */
     private fun loadConfig(): PluginConfig {
         val config = PluginConfig(this)
-        config.saveDefaults()
         config.reloadConfig()
         return config
     }
 
-    private fun registerEvents(messages: Messages, refiller: Refiller) {
+    private fun registerEvents(messages: Messages, refiller: Refiller, config: PluginConfig) {
         val plugin = this
         with(Bukkit.getPluginManager()) {
             registerEvents(refiller, plugin)
-            registerEvents(SupplySignListener(messages), plugin)
+            if (config.migrateLegacy) {
+                registerEvents(SupplySignListener(messages), plugin)
+            }
             registerEvents(BlockProtection(messages), plugin)
         }
         registerKraftlinCommands(SupplyCommand(messages).buildCommand())
