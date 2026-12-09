@@ -21,13 +21,10 @@ Setting up dispensers with infinite supply is easy.
 1. Fill the dispenser or dropper as you would normally.
 2. Look at the block and type `/supply` (or `/supply on`).
 
-That's it. You can now activate the dispenser with normal means, e.g., a button. When in endless mode, the inventory is protected and cannot be opened by unauthorized players.
+That's it. You can now activate the dispenser with normal means, e.g., a button. While in endless mode, the block
+cannot be opened, hoppers cannot move items into or out of it, and explosions leave it standing. Only players with `endlessdispense.destroy` can break it; its contents are not dropped.
 
 To disable the endless mode, look at the block and type `/supply` again (or `/supply off`).
-
-### Legacy Support
-
-If you are upgrading from an older version of EndlessDispense, your existing sign-based setups can be migrated. Migration is off by default: set `migrate_legacy: true` in `plugins/EndlessDispense/config.yml` and restart the server. The plugin then migrates each sign-based dispenser to the new internal data system and removes the sign the first time it is interacted with (dispensing, opening inventory, or attempting to break). While migration is off, sign-based dispensers behave like normal dispensers.
 
 ## Commands & Permissions
 
