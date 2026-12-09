@@ -20,7 +20,7 @@ Unlike most infinite dispenser plugins, EndlessDispense keeps everything vanilla
 - **Any item.** Custom names, enchantments, potions, player heads, items with custom data: what you put in comes out.
 - **Every slot.** Different items in each slot, picked at random like vanilla.
 - **Vanilla behaviour.** Arrows and fireworks are shot, TNT is primed, armour is equipped, buckets are emptied,
-  shears shear.
+  shears shear. Items with their own dispense behaviour from a data pack (Minecraft 26.4) work too.
 - **Tools and other unstackable items** stay stocked too.
 - **Droppers** keep filling the container in front of them.
 
@@ -29,8 +29,8 @@ Unlike most infinite dispenser plugins, EndlessDispense keeps everything vanilla
 While in endless mode, a block:
 
 - cannot be opened,
-- cannot be fed or drained by hoppers or droppers,
-- survives explosions,
+- cannot be fed or drained by hoppers, hopper minecarts or droppers,
+- survives explosions and withers,
 - can only be broken by players with `endlessdispense.destroy`, and drops nothing.
 
 Players get what you put in, and nothing else.
@@ -54,9 +54,9 @@ Both default to operators. Only give them to players you trust: they allow unlim
 
 ## Requirements
 
-- Paper 1.21 or newer, or a fork such as Purpur. Java 21. Not for Spigot or CraftBukkit.
-- No other plugins needed. Messages can be changed in `plugins/EndlessDispense/messages.yml` (MiniMessage or `&`
-  colour codes).
+- Paper or Purpur 1.21 or newer, Java 21. Not for Spigot or CraftBukkit.
+- No other plugins needed. Messages can be changed in `plugins/EndlessDispense/messages.yml`, in
+  [MiniMessage](https://docs.papermc.io/adventure/minimessage/format).
 
 Free and open source on [GitHub](https://github.com/minecraft-asylum/EndlessDispense). Bugs and ideas:
 [issues](https://github.com/minecraft-asylum/EndlessDispense/issues).

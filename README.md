@@ -22,7 +22,8 @@ Setting up dispensers with infinite supply is easy.
 2. Look at the block and type `/supply` (or `/supply on`).
 
 That's it. You can now activate the dispenser with normal means, e.g., a button. While in endless mode, the block
-cannot be opened, hoppers cannot move items into or out of it, and explosions leave it standing. Only players with `endlessdispense.destroy` can break it; its contents are not dropped.
+cannot be opened, hoppers, hopper minecarts and droppers cannot move items into or out of it, and explosions and
+withers leave it standing. Only players with `endlessdispense.destroy` can break it; its contents are not dropped.
 
 To disable the endless mode, look at the block and type `/supply` again (or `/supply off`).
 

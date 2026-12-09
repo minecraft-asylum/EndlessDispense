@@ -4,23 +4,16 @@ import io.github.kraftlin.config.AbstractConfig
 import io.github.kraftlin.config.paper.wrapConfig
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.minimessage.MiniMessage
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
 import java.nio.file.Path
 import kotlin.properties.ReadOnlyProperty
 
+/** All messages are MiniMessage (https://docs.papermc.io/adventure/minimessage/format). */
 class Messages(path: Path) : AbstractConfig(wrapConfig(path)) {
     private val mm = MiniMessage.miniMessage()
-    private val legacy = LegacyComponentSerializer.legacyAmpersand()
 
     private fun configComponent(path: String, default: String): ReadOnlyProperty<Any?, Component> {
         val rawString: String by config(path = path, default = default)
-        return ReadOnlyProperty { _, _ ->
-            if (rawString.contains("&") && !rawString.contains("<")) {
-                legacy.deserialize(rawString)
-            } else {
-                mm.deserialize(rawString)
-            }
-        }
+        return ReadOnlyProperty { _, _ -> mm.deserialize(rawString) }
     }
 
     val denyInventoryAccess by configComponent(
