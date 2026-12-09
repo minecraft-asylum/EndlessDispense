@@ -1,5 +1,5 @@
 [versions]
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 plugin-yml = "0.9.0"
 # The oldest server API supported: kraftlin-config-paper needs Plugin.getDataPath(), new in 1.21. plugin.yml's api-version follows it.
 paper-api = "1.21-R0.1-SNAPSHOT"
