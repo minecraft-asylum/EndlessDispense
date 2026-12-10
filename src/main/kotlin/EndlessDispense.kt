@@ -16,13 +16,15 @@ class EndlessDispense : JavaPlugin() {
         lateinit var SUPPLY_KEY: NamespacedKey
     }
 
+    private var refiller: Refiller? = null
+
     override fun onEnable() {
         SUPPLY_KEY = NamespacedKey(this, "infinite_supply")
         val config = loadConfig()
         val messages = loadMessages()
         Legacy.config = config
         Legacy.messages = messages
-        val refiller = Refiller(this)
+        val refiller = Refiller(this).also { this.refiller = it }
         registerEvents(messages, refiller, config)
         if (config.updateCheck) UpdateChecker(this, messages).start()
         logger.info("${pluginMeta.displayName} by minoneer activated.")
@@ -56,6 +58,7 @@ class EndlessDispense : JavaPlugin() {
     }
 
     override fun onDisable() {
+        refiller?.flush()
         logger.info("${pluginMeta.displayName} by minoneer deactivated.")
     }
 }
