@@ -1,72 +1,52 @@
 # EndlessDispense
 
-A [Paper](https://papermc.io/) plugin for infinite dispensers and droppers. Requires Paper 1.21 or newer and Java 21.
+**Download:** [Modrinth](https://modrinth.com/plugin/Ma6d6jvH) · [Hangar](https://hangar.papermc.io/minoneer/EndlessDispense) · [GitHub Releases](https://github.com/minecraft-asylum/EndlessDispense/releases)
 
-EndlessDispense allows server owners and moderators to create dispensers and droppers which never run out of stock. This
-is especially useful for drop events, distributing free items, adventures, etc.
+**Infinite dispensers and droppers that never run out.** Fill a dispenser or dropper, look at it and type `/supply`. It will dispense the same items forever. Ideal for drop events, free-item stations, adventure maps, parkour rewards, minigames and more.
 
-In contrast to many other plugins of its kind, the plugin preserves all vanilla functions of droppers and dispensers,
-including:
+![A row of dispensers made infinite with Endless Dispense](docs/images/banner/banner-wide.png)
 
-* Support for all items, including those with special tags, properties, or custom nbt data
-* Different items for each slot
-* Special dispense behavior, e.g., the shooting of projectiles
+Unlike most infinite dispenser plugins, EndlessDispense keeps everything vanilla dispensers and droppers do:
 
-[![Endless dispensers on a dock firing rockets at sunset](docs/images/small/fireworks.jpg)](docs/images/full/fireworks.png)
+- **Any item.** Custom names, enchantments, potions, player heads, items with custom data: what you put in comes out.
+- **Every slot.** Different items in each slot, picked at random like vanilla.
+- **Vanilla behaviour.** Arrows and fireworks are shot, TNT is primed, armour is equipped, buckets are emptied,
+  shears shear.
+- **Supports data packs.** Custom dispense behaviour through data packs keeps working (Minecraft 26.4).
+- **Tools** and other unstackable items stay stocked.
+- **Droppers** keep filling the container in front of them.
 
-Developed for and used on [Minecraft Asylum](https://minecraft-asylum.de/), a German survival server since 2012.
+## Protected
+
+While in endless mode, a block:
+
+- cannot be opened
+- cannot be fed or drained by hoppers, hopper minecarts or droppers
+- survives explosions and withers
+- can only be broken by players with `endlessdispense.destroy`, and drops nothing
 
 ## Usage
 
-Setting up dispensers with infinite supply is easy.
+1. Fill the dispenser or dropper as you normally would.
+2. Look at it and type `/supply`.
+3. Power it with a button, a pressure plate or redstone.
 
-1. Fill the dispenser or dropper as you would normally.
-2. Look at the block and type `/supply` (or `/supply on`).
+![Right after /supply: the action bar says Dispenser is now Endless!](docs/images/full/supply.png)
 
-That's it. You can now activate the dispenser with normal means, e.g., a button. While in endless mode, the block
-cannot be opened, hoppers, hopper minecarts and droppers cannot move items into or out of it, and explosions and
-withers leave it standing. Only players with `endlessdispense.destroy` can break it; its contents are not dropped.
+Type `/supply` again to turn endless mode off and edit the contents. `/supply on` and `/supply off` set it explicitly.
 
-To disable the endless mode, look at the block and type `/supply` again (or `/supply off`).
+## Commands and permissions
 
-## Commands & Permissions
+| Command | Permission | |
+|---|---|---|
+| `/supply` | `endlessdispense.create` | Turns endless mode on or off for the block you are looking at |
+| | `endlessdispense.destroy` | Allows breaking endless blocks |
+| | `endlessdispense.update` | Informed about new versions |
 
-| Command       | Description                                             | Permission               |
-|---------------|---------------------------------------------------------|--------------------------|
-| `/supply`     | Toggles endless mode for the block you are looking at.  | `endlessdispense.create` |
-| `/supply on`  | Enables endless mode for the block you are looking at.  | `endlessdispense.create` |
-| `/supply off` | Disables endless mode for the block you are looking at. | `endlessdispense.create` |
+All three default to operators. Only give the first two to players you trust: they allow unlimited item supplies.
 
-* **`endlessdispense.create`**: Allows creating and toggling endless dispensers.
-* **`endlessdispense.destroy`**: Allows breaking endless dispensers.
-* **`endlessdispense.update`**: Told on join when a new version is out.
+The plugin can optionally check Modrinth for new versions and inform the console and operators. Set `update-check: false` in `config.yml` to disable.
 
-All three default to operators.
+Bugs and ideas: [issues](https://github.com/minecraft-asylum/EndlessDispense/issues).
 
-## Update Check
-
-The plugin asks Modrinth for new versions at startup and every 12 hours, and tells the console and players with
-`endlessdispense.update` when one is out for the server's Minecraft version. It downloads nothing and sends nothing
-about the server. Turn it off with `update-check: false` in `plugins/EndlessDispense/config.yml`.
-
-## For Developers
-
-Contributions are welcome and encouraged.
-
-* `./gradlew build` builds `build/libs/EndlessDispense-<version>.jar` and runs the unit tests.
-* `scripts/ittest/run --lane paper-min|paper-max|paper-canary` starts a real Paper server with the plugin and a probe
-  plugin (`src/ittest`) that builds each case (hoppers, droppers, explosions, unstackable items) and checks it. CI runs
-  the oldest and newest supported Paper on every push, and the newest stable Paper nightly.
-
-The version comes from the latest `v*` tag: `v2.0.0` builds as `2.0.0`, later commits as `2.0.1-dev.<n>+<hash>`.
-
-### Releasing
-
-1. Tag the commit on `master`, e.g. `git tag v2.0.1 && git push origin v2.0.1`.
-2. CI builds it and creates a draft GitHub release with the jar and generated notes. Edit the notes.
-3. Publishing the release uploads the same jar to Hangar and Modrinth (`HANGAR_API_TOKEN`, `MODRINTH_API_TOKEN`).
-   A tag with a suffix (`v2.1.0-beta.1`) becomes a prerelease and is not published to the listings.
-
-## Feature Requests and Bugs
-
-Please create an issue to report any problems or request new features.
+Made for [Minecraft Asylum](https://minecraft-asylum.de/), a German survival server since 2012.
