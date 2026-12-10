@@ -1,7 +1,6 @@
 package me.minoneer.bukkit.endlessdispense
 
 import io.papermc.paper.event.block.BlockPreDispenseEvent
-import org.bukkit.Material
 import org.bukkit.block.Block
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
@@ -13,10 +12,28 @@ import org.bukkit.event.inventory.InventoryType
 import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.InventoryHolder
 import org.bukkit.inventory.ItemStack
-import org.bukkit.inventory.meta.Damageable
 import org.bukkit.plugin.Plugin
 
 class Refiller(private val plugin: Plugin) : Listener {
+
+    /** Restores waiting for the next tick; [flush] runs those a shutdown would otherwise drop. */
+    private val pending = LinkedHashSet<Runnable>()
+
+    private fun nextTick(task: Runnable) {
+        pending += task
+        plugin.server.scheduler.runTask(plugin, Runnable { if (pending.remove(task)) task.run() })
+    }
+
+    /**
+     * Runs the restores that have not had their tick yet. Called on disable: the scheduler is stopped before the
+     * worlds are saved, so a dispense in the last tick before a stop would otherwise keep its reduced slot, and an
+     * unstackable item would be gone.
+     */
+    fun flush() {
+        val tasks = pending.toList()
+        pending.clear()
+        tasks.forEach { it.run() }
+    }
 
     /**
      * Restores the slot a dispense is about to draw from.
@@ -35,7 +52,7 @@ class Refiller(private val plugin: Plugin) : Listener {
 
         // Vanilla writes the reduced stack back after the dispense behaviour has run, so the
         // slot cannot be restored from within the dispense itself.
-        plugin.server.scheduler.runTask(plugin, Runnable { restock(block, slot, stock) })
+        nextTick { restock(block, slot, stock) }
     }
 
     /**
@@ -52,9 +69,9 @@ class Refiller(private val plugin: Plugin) : Listener {
         val block = source.endlessBlock() ?: return
         val stock = source.contents.map { it?.clone() }
 
-        plugin.server.scheduler.runTask(plugin, Runnable {
+        nextTick {
             stock.forEachIndexed { slot, item -> if (item != null) restock(block, slot, item) }
-        })
+        }
     }
 
     private fun restock(block: Block, slot: Int, stock: ItemStack) {
@@ -100,22 +117,11 @@ class Refiller(private val plugin: Plugin) : Listener {
         internal fun refillInventory(inventory: Inventory) {
             for (i in 0 until inventory.size) {
                 val itemStack = inventory.getItem(i) ?: continue
-                var changed = false
-
                 val full = inventory.fillAmount(itemStack)
                 if (itemStack.amount != full) {
                     itemStack.amount = full
-                    changed = true
+                    inventory.setItem(i, itemStack)
                 }
-
-                if (itemStack.type == Material.SHEARS) {
-                    val meta = itemStack.itemMeta
-                    (meta as Damageable).damage = 0
-                    itemStack.itemMeta = meta
-                    changed = true
-                }
-
-                if (changed) inventory.setItem(i, itemStack)
             }
         }
 
